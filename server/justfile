@@ -1,23 +1,33 @@
 default:
   @just --list
 
+setup:
+  gleam deps download
+
 run:
   gleam run
 
 build:
   gleam build
 
-check:
+# skirout/ is generated and excluded from formatting; it is still type-checked and linted
+format:
+  find src test -type f -name '*.gleam' ! -path '*/skirout/*' -print0 | xargs -0r gleam format
+
+[group('check')]
+format-check:
+  find src test -type f -name '*.gleam' ! -path '*/skirout/*' -print0 | xargs -0r gleam format --check
+
+[group('check')]
+type-check:
   gleam check
 
-format:
-  gleam format
-
-format-check:
-  gleam format --check
-
-lint:
+[group('check')]
+lint-check:
   gleam run -m lint
+
+[group('check')]
+check: format-check type-check lint-check
 
 test:
   gleam test

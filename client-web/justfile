@@ -1,6 +1,11 @@
 default:
   @just --list
 
+install:
+  if [ -f bun.lock ]; then bun install --frozen-lockfile; else bun install; fi
+
+alias setup := install
+
 dev:
   bun run dev
 
@@ -10,20 +15,27 @@ build:
 format:
   bun run format:fix
 
-format-check:
-  bun run format:check
-
-type-check:
-  bun x --no-install tsc --noEmit
-
-lint:
-  bun run lint
-
 lint-fix:
   bun run lint:fix
 
-deadcode:
+[group('check')]
+format-check:
+  bun run format:check
+
+[group('check')]
+type-check:
+  bun x --no-install tsc --noEmit
+
+[group('check')]
+lint-check:
+  bun run lint
+
+[group('check')]
+deadcode-check:
   bun run check:deadcode
+
+[group('check')]
+check: format-check type-check lint-check deadcode-check
 
 test:
   bun run test:run

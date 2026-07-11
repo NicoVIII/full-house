@@ -23,7 +23,7 @@
 	// "forwardPorts": [],
 	// Use 'postCreateCommand' to run commands after the container is created.
 	"postCreateCommand": "sudo chmod +x ./.devcontainer/post_create.sh && ./.devcontainer/post_create.sh",
-	"postStartCommand": "lefthook install && ./skir.sh gen && cd client-web && bun install",
+	"postStartCommand": "lefthook install && just skir-gen && just client-web::install",
 	// Configure tool-specific properties.
 	"customizations": {
 		"vscode": {

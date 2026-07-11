@@ -1,38 +1,21 @@
 pre-commit:
+  parallel: true
   jobs:
     - name: "devcontainer-shellcheck"
-      glob: "{lefthook.yml,Justfile,.devcontainer/**/*.sh,container/**/*.sh}"
+      glob: "{lefthook.yml,Justfile,.devcontainer/**,container/**}"
       run: just devcontainer-shellcheck
-    - name: "skir-format"
-      glob: "{lefthook.yml,skir-src/**/*.skir}"
-      run: ./skir.sh format --ci
-    - name: "skir-snapshot"
-      glob: "{lefthook.yml,skir-src/**/*.skir}"
-      run: ./skir.sh snapshot --ci
-    - name: "server-format"
-      glob: "{lefthook.yml,skir-src/**/*.skir,server/**/*.{gleam,toml}}"
-      run: cd server && gleam format --check
-    - name: "server-type-check"
-      glob: "{lefthook.yml,skir-src/**/*.skir,server/**/*.{gleam,toml}}"
-      run: cd server && gleam check
-    - name: "server-lint"
-      glob: "{lefthook.yml,skir-src/**/*.skir,server/**/*.{gleam,toml}}"
-      run: cd server && gleam run -m lint
+    - name: "skir-check"
+      glob: "{lefthook.yml,Justfile,skir-src/**}"
+      run: just skir-check
+    - name: "server-check"
+      glob: "{lefthook.yml,Justfile,skir-src/**,server/**}"
+      run: just server::check
     - name: "server-test"
-      glob: "{lefthook.yml,skir-src/**/*.skir,server/**/*.{gleam,toml}}"
-      run: cd server && gleam test
-    - name: "webclient-format"
-      glob: "{lefthook.yml,skir-src/**/*.skir,client-web/**/*.{ts,tsx,json}}"
-      run: cd client-web && bun run format:check
-    - name: "webclient-type-check"
-      glob: "{lefthook.yml,skir-src/**/*.skir,client-web/**/*.{ts,tsx,json}}"
-      run: cd client-web && bun x --no-install tsc --noEmit
-    - name: "webclient-lint"
-      glob: "{lefthook.yml,skir-src/**/*.skir,client-web/**/*.{ts,tsx}}"
-      run: cd client-web && bun run lint
-    - name: "webclient-deadcode"
-      glob: "{lefthook.yml,skir-src/**/*.skir,client-web/.kniprc.json,client-web/package.json,client-web/**/*.{ts,tsx}}"
-      run: cd client-web && bun run check:deadcode
-    - name: "webclient-test"
-      glob: "{lefthook.yml,skir-src/**/*.skir,client-web/**/*.{ts,tsx,json}}"
-      run: cd client-web && bun run test:run
+      glob: "{lefthook.yml,Justfile,skir-src/**,server/**}"
+      run: just server::test
+    - name: "client-web-check"
+      glob: "{lefthook.yml,Justfile,skir-src/**,client-web/**}"
+      run: just client-web::check
+    - name: "client-web-test"
+      glob: "{lefthook.yml,Justfile,skir-src/**,client-web/**}"
+      run: just client-web::test

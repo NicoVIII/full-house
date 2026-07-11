@@ -1,12 +1,14 @@
 ARG ERLANG_VERSION=27.3.4.11
 ARG GLEAM_VERSION=v1.16.0
+# SKIR_VERSION is also pinned in the root Justfile (skir_version); keep them in sync
+ARG SKIR_VERSION=1.2.19
 
 FROM oven/bun:1-alpine AS skir-gen
+ARG SKIR_VERSION
 WORKDIR /app
 COPY skir.yml ./
-COPY skir.sh ./
 COPY skir-src/ ./skir-src/
-RUN chmod +x ./skir.sh && CI=1 ./skir.sh gen
+RUN bunx skir@${SKIR_VERSION} gen
 
 FROM oven/bun:1-alpine AS frontend-builder
 WORKDIR /app

@@ -24,21 +24,18 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v7
-      - name: Run Skir format checker
-        run: ./skir.sh format --ci
-      - name: Ensure Skir snapshot up-to-date
-        run: ./skir.sh snapshot --ci
+      - uses: extractions/setup-just@v4
+      - name: Check skir
+        run: just skir-check
 
   server-test:
     needs: [skir-validate]
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    defaults:
-      run:
-        working-directory: server
     steps:
       - uses: actions/checkout@v7
+      - uses: extractions/setup-just@v4
       - uses: erlef/setup-beam@v1
         with:
           otp-version: ${{ env.OTP_VERSION }}
@@ -53,29 +50,23 @@ jobs:
           key: ${{ runner.os }}-gleam-${{ env.OTP_VERSION }}-${{ env.GLEAM_VERSION }}-${{ hashFiles('server/manifest.toml') }}
           restore-keys: |
             ${{ runner.os }}-gleam-${{ env.OTP_VERSION }}-${{ env.GLEAM_VERSION }}-
-      - name: Check format
-        run: gleam format --check src test
       - name: Generate skir
-        run: cd .. && ./skir.sh gen
-      - name: Download dependencies
-        run: gleam deps download
-      - name: Type check
-        run: gleam check
-      - name: Lint
-        run: gleam run -m lint
-      - name: Run tests
-        run: gleam test
+        run: just skir-gen
+      - name: Setup server
+        run: just server::setup
+      - name: Check server
+        run: just server::check
+      - name: Test server
+        run: just server::test
 
   frontend-test:
     needs: [skir-validate]
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    defaults:
-      run:
-        working-directory: client-web
     steps:
       - uses: actions/checkout@v7
+      - uses: extractions/setup-just@v4
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: ${{ env.BUN_VERSION }}
@@ -87,19 +78,13 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-bun-
       - name: Install dependencies
-        run: bun install --frozen-lockfile
-      - name: Format check
-        run: bun run format:check
+        run: just client-web::install
       - name: Generate skir
-        run: cd .. && ./skir.sh gen
-      - name: Type check
-        run: bun run type-check
-      - name: Lint
-        run: bun run lint
-      - name: Dead code check
-        run: bun run check:deadcode
-      - name: Run tests
-        run: bun run test:run
+        run: just skir-gen
+      - name: Check client
+        run: just client-web::check
+      - name: Test client
+        run: just client-web::test
 
   build-and-push:
     needs: [server-test, frontend-test]
