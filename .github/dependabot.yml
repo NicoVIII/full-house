@@ -4,20 +4,25 @@
 # https://docs.github.com/github/administering-a-repository/configuration-options-for-dependency-updates
 # https://containers.dev/guide/dependabot
 
+# Version updates are off while the project is paused (docs/vision.md). To resume,
+# remove every `open-pull-requests-limit: 0`.
 version: 2
 updates:
   - package-ecosystem: "devcontainers"
     directory: "/"
     schedule:
       interval: weekly
+    open-pull-requests-limit: 0
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: weekly
+    open-pull-requests-limit: 0
   - package-ecosystem: "bun"
     directory: "/client-web"
     schedule:
       interval: weekly
+    open-pull-requests-limit: 0
     groups:
       client-web-linting:
         patterns:
