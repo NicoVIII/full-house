@@ -3,6 +3,8 @@
 [![Last commit](https://img.shields.io/github/last-commit/NicoVIII/full-house?style=flat-square)](https://github.com/NicoVIII/full-house/commits/)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE)
 
+> **Paused since December 2026.** No further development is planned for now. See [why, and when it would be worth resuming](docs/vision.md#current-status).
+
 Full House is intended to become an application for managing household groceries: track what you have at home, monitor best-before dates, and make restocking easy. See [docs/vision.md](docs/vision.md) for goals, direction, and current status.
 
 ## Contributing
